@@ -41,6 +41,6 @@ app.include_router(transaction.router)
 app.include_router(settings_router.router)
 app.include_router(users.router)
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def read_root():
     return {"status": "ok", "message": "Personal Finance API is running"}
