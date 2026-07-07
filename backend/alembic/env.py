@@ -20,9 +20,14 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 # Alembic Config object
 config = context.config
 
-# If config.ini has no sqlalchemy.url, pull from .env
+# If config.ini has no sqlalchemy.url, pull from the app config. We reuse the
+# normalized db_url from app.database.database so the legacy "postgres://" scheme
+# (still handed out by some hosts) is rewritten to "postgresql://" here too;
+# otherwise `alembic upgrade head` would crash on startup under SQLAlchemy 2.0.
 if not config.get_main_option("sqlalchemy.url"):
-    config.set_main_option("sqlalchemy.url", os.getenv("DATABASE_URL"))
+    from app.database.database import db_url
+
+    config.set_main_option("sqlalchemy.url", db_url or os.getenv("DATABASE_URL"))
 
 # Logging
 if config.config_file_name is not None:
