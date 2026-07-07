@@ -1,5 +1,8 @@
+import os
+import re
+
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.routers import auth, category, transaction, settings as settings_router, users
@@ -10,15 +13,22 @@ app = FastAPI(
     debug=settings.debug,
 )
 
-# allow frontend origin
+# allow frontend origins
 origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "https://personal-finance-ek67i6hat-hellopine.vercel.app",
 ]
+
+# Add CORS_ORIGINS from environment if set (comma-separated)
+extra_origins = os.environ.get("CORS_ORIGINS", "")
+if extra_origins:
+    origins.extend([o.strip() for o in extra_origins.split(",") if o.strip()])
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
