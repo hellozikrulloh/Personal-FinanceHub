@@ -44,3 +44,14 @@ app.include_router(users.router)
 @app.api_route("/", methods=["GET", "HEAD"])
 def read_root():
     return {"status": "ok", "message": "Personal Finance API is running"}
+
+
+# Dedicated health endpoints for uptime monitors (UptimeRobot etc.). Registered
+# at several common paths so the monitor returns 200 no matter which one it is
+# pointed at, and accepting HEAD (the default method UptimeRobot sends) as well
+# as GET.
+@app.api_route("/health", methods=["GET", "HEAD"])
+@app.api_route("/healthz", methods=["GET", "HEAD"])
+@app.api_route("/ping", methods=["GET", "HEAD"])
+def health_check():
+    return {"status": "ok"}
