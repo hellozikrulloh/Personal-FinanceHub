@@ -1,0 +1,4 @@
+# Shell scripts must keep LF endings or they break in the Linux Docker image
+# (a CRLF after "#!/bin/sh" makes the container fail to exec the interpreter).
+*.sh text eol=lf
+entrypoint.sh text eol=lf
