@@ -94,6 +94,31 @@ const createAuthSlice = (set, get) => ({
     }
   },
 
+  loginWithGoogle: async (token) => {
+    try {
+      const res = await api.post("/auth/google", { token });
+      const { access_token, user } = res.data;
+
+      localStorage.setItem("accessToken", access_token);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      api.defaults.headers.common["Authorization"] = `Bearer ${access_token}`;
+
+      set({
+        auth: {
+          isAuthenticated: true,
+          accessToken: access_token,
+          user,
+          rehydrated: true,
+        },
+      });
+
+      return res.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+
   logout: () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("user");

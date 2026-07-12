@@ -13,6 +13,8 @@ import { useState } from "react";
 import useStore from "@/store";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useGoogleLogin } from "@react-oauth/google";
+import { FcGoogle } from "react-icons/fc";
 
 export function SignupForm({ className, ...props }) {
   const [username, setUsername] = useState("");
@@ -21,7 +23,30 @@ export function SignupForm({ className, ...props }) {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const signup = useStore((state) => state.signup);
+  const loginWithGoogle = useStore((state) => state.loginWithGoogle);
   const navigate = useNavigate();
+
+  const googleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        setError("");
+        setIsSubmitting(true);
+        // We pass the access_token to the backend
+        await loginWithGoogle(tokenResponse.access_token);
+        toast.success("Account created successfully with Google.");
+        navigate("/dashboard", { replace: true });
+      } catch (err) {
+        const message = err?.detail || err?.message || "Google signup failed.";
+        setError(message);
+        toast.error(message);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    onError: () => {
+      toast.error("Google signup failed or was cancelled.");
+    }
+  });
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -66,10 +91,21 @@ export function SignupForm({ className, ...props }) {
                   {error}
                 </div>
               ) : null}
-              {/* Social logins skipped for now */}
+              <div className="flex flex-col gap-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  className="w-full flex items-center gap-2"
+                  onClick={() => googleLogin()}
+                  disabled={isSubmitting}
+                >
+                  <FcGoogle className="size-5" />
+                  Continue with Google
+                </Button>
+              </div>
               <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t">
                 <span className="bg-card text-muted-foreground relative z-10 px-2">
-                  Or continue with
+                  Or continue with email
                 </span>
               </div>
               <div className="grid gap-6">

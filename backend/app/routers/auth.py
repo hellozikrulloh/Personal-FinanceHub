@@ -9,8 +9,13 @@ from app.core.config import settings
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User
 from app.schemas.user import UserCreate
+from pydantic import BaseModel
+import os
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+class GoogleToken(BaseModel):
+    token: str
 
 
 def user_response(user: User):
@@ -82,3 +87,57 @@ def login(
         "token_type": "bearer",
         "user": user_response(user),
     }
+
+
+@router.post("/google")
+def google_auth(
+    data: GoogleToken,
+    db: Session = Depends(get_db),
+):
+    try:
+        # We receive access_token from frontend's useGoogleLogin
+        import requests as httpx_requests
+        response = httpx_requests.get(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {data.token}"}
+        )
+        if response.status_code != 200:
+            raise ValueError("Invalid token")
+            
+        idinfo = response.json()
+        
+        email = idinfo.get("email")
+        if not email:
+            raise HTTPException(status_code=400, detail="Google token did not contain an email")
+            
+        user = db.query(User).filter(User.email == email).first()
+        if not user:
+            username = idinfo.get("name") or email.split("@")[0]
+            base_username = username
+            counter = 1
+            while db.query(User).filter(User.username == username).first():
+                username = f"{base_username}{counter}"
+                counter += 1
+                
+            user = User(
+                username=username,
+                email=email,
+                hashed_password=None,
+                auth_provider="google"
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            
+        access_token_expires = timedelta(minutes=settings.access_token_expire_minutes)
+        access_token = create_access_token(
+            data={"sub": str(user.id)}, expires_delta=access_token_expires
+        )
+
+        return {
+            "access_token": access_token,
+            "token_type": "bearer",
+            "user": user_response(user),
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=401, detail="Invalid Google token")
