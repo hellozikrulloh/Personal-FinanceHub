@@ -35,7 +35,7 @@ Follow these steps to run the project locally.
 1. Clone the repository
 
 ```bash
-git clone https://github.com/alishanawer/personal-finance-dashboard.git
+git clone https://github.com/hellozikrulloh/personal-finance-dashboard.git
 cd personal-finance-dashboard
 ```
 

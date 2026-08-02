@@ -16,7 +16,7 @@ import postgresqlLogo from "../assets/postgresql.svg";
 const Hero = () => {
   const handleGitHubClick = () => {
     window.open(
-      "https://github.com/alishanawer/personal-finance-dashboard",
+      "https://github.com/hellozikrulloh/personal-finance-dashboard",
       "_blank",
       "noopener,noreferrer"
     );

@@ -33,17 +33,17 @@ const defaultSections = [
 const defaultSocialLinks = [
   {
     icon: <FaEnvelope className="size-5" />,
-    href: "mailto:ali.shanawer.2004@gmail.com",
+    href: "mailto:zikrulloh.muxtorov98@gmail.com",
     label: "Email",
   },
   {
     icon: <FaLinkedin className="size-5" />,
-    href: "https://www.linkedin.com/in/alishanawer/",
+    href: "https://www.linkedin.com/in/pineforest98/",
     label: "LinkedIn",
   },
   {
     icon: <FaGithub className="size-5" />,
-    href: "https://github.com/alishanawer",
+    href: "https://github.com/hellozikrulloh",
     label: "GitHub",
   },
 ];
@@ -64,7 +64,7 @@ const Footer = ({
   sections = defaultSections,
   description = "Track expenses, analyze spending, and make smarter financial decisions — all in one clean, powerful dashboard.",
   socialLinks = defaultSocialLinks,
-  copyright = "© 2025 Ali Shanawer. All rights reserved.",
+  copyright = "© 2026 Zikrulloh. All rights reserved.",
   legalLinks = defaultLegalLinks,
 }) => {
   return (
